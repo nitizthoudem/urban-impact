@@ -1,0 +1,5 @@
+scenario,population,people_per_household,shared_kwh_per_household,personal_kwh_per_person,kg_co2e_per_kwh
+Baseline,100000,2.5,1200,800,0.25
+Smaller households,100000,2,1200,800,0.25
+Population growth,110000,2.5,1200,800,0.25
+Combined changes,110000,2,1000,750,0.18
