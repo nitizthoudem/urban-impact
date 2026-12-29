@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Urban Impact · Household electricity</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#143e38;--accent:#bc542e;--line:#d6e0d9;--mint:#cef0bd}
+body{margin:0;background:#f3f5ef;color:var(--ink);font:16px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1120px,94%);margin:26px auto}
+header,nav,.row,.totals{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{background:#113f38;color:white;border-radius:20px;overflow:hidden;padding:32px 38px;position:relative}
+header div{z-index:1}
+header svg{position:absolute;bottom:0;right:0;width:38%;max-height:100%}
+h1,h2,p{margin:0}
+h1{font:normal clamp(38px,5vw,62px)/1.15 Georgia,serif;letter-spacing:-.04em;margin:8px 0}
+h2{font-size:20px;letter-spacing:-.04em}
+.kicker,th,small{font-size:11px;text-transform:uppercase;letter-spacing:.11em;font-weight:700}
+.kicker{color:var(--mint)}
+nav{margin:20px 0;flex-wrap:wrap}
+select,button,input{font:inherit;border:1px solid #bdcdc6;background:white;border-radius:9px;color:inherit;padding:9px 13px}
+button,select,summary{cursor:pointer}
+button:hover{background:#ebf3e5}
+button:disabled{opacity:.55;cursor:default}
+.primary{color:white;background:var(--ink);border-color:var(--ink)}
+.primary:hover{background:#26675b}
+input{width:100%;text-align:right;padding:10px 8px;font-weight:550;min-width:0}
+input:invalid{border-color:var(--accent)}
+:focus-visible{outline:3px solid #e39b5d;outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1.15fr;gap:18px}
+section,details{background:white;border:1px solid var(--line);border-radius:16px;padding:24px;min-width:0}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin:14px 0}
+td,th{text-align:right;padding:10px 0 10px 9px;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left;padding-left:0;width:44%}
+td:first-child{font-size:14px;font-weight:600}
+td span,.muted,footer{font-weight:400;font-size:13px;color:#516c65}
+td span{display:block}
+td:last-child input{background:#f1f8ea}
+#summary{border-radius:12px;background:#e6f4de;padding:15px 19px;margin:14px 0}
+#summary.rise{background:#ffeddf}
+#number{font:normal clamp(32px,4vw,47px)/1.2 Georgia,serif;letter-spacing:-.03em}
+#summary p{font-size:14px;margin-top:3px}
+#results td{padding-top:7px;padding-bottom:7px;overflow-wrap:anywhere}
+#results th{padding-top:0}
+.bars{margin:12px 0 8px}
+.bar{display:grid;align-items:center;grid-template-columns:112px 1fr minmax(66px,auto);gap:10px;font-size:13px;margin:7px 0}
+.track{background:linear-gradient(to right,#f3f5ef 49.6%,#9fb5ab 49.6% 50.4%,#f3f5ef 50.4%);height:12px;position:relative;border-radius:4px}
+.track i{position:absolute;top:0;bottom:0;background:#1a776b;border-radius:3px}
+.bar b{text-align:right;overflow-wrap:anywhere}
+details{margin-top:18px;padding:16px 24px;font-size:14px}
+summary{font-weight:650}
+details p{max-width:85ch;margin-top:10px}
+footer{padding:18px 0}
+#error{color:#973313;margin:10px 0}
+[hidden]{display:none!important}
+@media(max-width:900px){.grid{grid-template-columns:1fr}header svg{opacity:.28}header{padding:25px}main{max-width:680px}}
+@media(max-width:540px){section{padding:16px}nav,nav label{display:grid;width:100%;gap:8px}nav button{flex:1;font-size:14px}td:first-child,th:first-child{width:40%}th{font-size:10px}td{padding-left:5px;font-size:14px}input{font-size:16px;padding:9px 3px}input::-webkit-inner-spin-button{appearance:none}header p{font-size:14px}.bar{grid-template-columns:100px 1fr 64px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><div class="kicker">Household electricity &nbsp; / &nbsp; Scenario calculator</div>
+<h1>Urban Impact</h1><p>How does a change in household size affect a city’s emissions?</p></div>
+<svg viewBox="0 0 400 180" aria-hidden="true">
+<defs><pattern id="win" width="17" height="19" patternUnits="userSpaceOnUse"><path fill="#123e37" d="M4 3h7v10H4z"/></pattern></defs>
+<circle fill="#ffb57d" cx="265" cy="82" r="52"/>
+<path fill="#317163" d="M0 180v-35h47v-43h24v-40h60v60h91v-23h65V58h64v40h49v82z"/>
+<path fill="#84bca1" d="M85 180V93h47V25h69v155zm206 0V94h74v86z"/>
+<path fill="url(#win)" d="M136 38h60v127h-60zm166 64h55v78h-55z"/>
+<path fill="#cef0bd" d="M40 180v-50l39-28 39 28v50zm143 0v-48l47-34 47 34v48zm152 0v-41l40-27 40 27v41z"/>
+<path fill="#113f38" d="M59 139h14v16H59zm24 0h16v41H83zm120 0h20v41h-20zm31 0h20v17h-20zm126 3h19v38h-19z"/>
+</svg>
+</header>
+<nav><label>Example &nbsp;<select id="example"><option>Smaller households</option><option>Population growth</option><option>Combined changes</option><option disabled>Custom comparison</option></select></label>
+<div class="row"><button id="reset">Reset</button><button id="save" class="primary">Export inputs ↓</button><button id="output">Results ↓</button></div></nav>
+<div class="grid">
+<section><h2>Assumptions</h2>
+<table><thead><tr><th>Annual model</th><th>Baseline</th><th>Scenario</th></tr></thead><tbody id="inputs"></tbody></table>
+<p class="muted">Shared use covers appliances such as a fridge. Personal use scales with each resident. Keep the two estimates separate to avoid counting the same electricity twice.</p>
+<p id="error" role="alert"></p>
+</section>
+<section><h2>Annual impact</h2>
+<div id="live" aria-live="polite">
+<div id="summary"><small>Change in emissions</small><div id="number"></div><p id="insight"></p></div>
+<table id="results"><thead><tr><th>Measure</th><th>Baseline</th><th>Scenario</th></tr></thead><tbody id="values"></tbody></table>
+<strong>What changed?</strong> <span class="muted">Tonnes CO₂e per year</span>
+<div id="drivers" class="bars"></div>
+<p class="muted">Each bar shows the effect of changing one assumption group, in order from top to bottom. Left means a decrease, right an increase.</p>
+</div>
+</section>
+</div>
+<details><summary>How the calculation works</summary>
+<p>Households = population ÷ average household size. Keep fractional households during calculation. Multiply households by shared kWh and add population × personal kWh to get annual electricity.</p>
+<p>Annual tonnes of CO₂e = total kWh × grid factor in kg CO₂e per kWh ÷ 1,000. GWh = kWh ÷ 1,000,000. The comparison replaces population, household size, electricity use rates and grid factor in that order. Another order can assign the interactions differently.</p>
+<p>These fictional examples illustrate assumptions, not forecasts. Only household electricity is included. Fuels, transport, construction and other consumption are outside the model. The same rates apply to every resident and household. The display rounds results. Download the input CSV to repeat the calculation with the Python tool.</p></details>
+<footer>Urban Impact · Fictional examples · Runs locally in your browser</footer>
+</main>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const fields=[
+ ['Population','residents','population',1,1e10],
+ ['Household size','people per household','people_per_household',1,100],
+ ['Shared electricity','kWh per household / year','shared_kwh_per_household',0,1e7],
+ ['Personal electricity','kWh per person / year','personal_kwh_per_person',0,1e7],
+ ['Grid factor','kg CO₂e per kWh','kg_co2e_per_kwh',0,1e7]
+];
+const baseline=[100000,2.5,1200,800,0.25];
+const options=[[100000,2,1200,800,0.25],[110000,2.5,1200,800,0.25],[110000,2,1000,750,0.18]];
+const labels=['Baseline','Scenario'];
+const controls=[[],[]];
+const selection=byId('example');
+fields.forEach(([name,unit,key,min,max],i)=>{
+ const row=byId('inputs').insertRow();
+ row.insertCell().innerHTML=name+'<span>'+unit+'</span>';
+ labels.forEach((label,j)=>{
+  const input=document.createElement('input');
+  Object.assign(input,{type:'number',min,max,step:i?'any':1,required:true});
+  input.setAttribute('aria-label',label+' '+name+' in '+unit);
+  row.insertCell().append(input);
+  controls[j].push(input);
+  input.oninput=()=>{selection.selectedIndex=3;update()};
+ });
+});
+function model([p,h,s,u,g]){
+ const households=p/h, kwh=households*s+p*u;
+ return [households,kwh/1e6,kwh*g/1000,kwh*g/p];
+}
+const fmt=x=>x.toLocaleString('en-US',{maximumFractionDigits:2});
+const signed=x=>Math.abs(x)<1e-8?'0':(x>0?'+':'−')+(Math.abs(x)<0.005?Math.abs(x).toPrecision(2):fmt(Math.abs(x)));
+const rows=()=>controls.map(col=>col.map(input=>input.valueAsNumber));
+function update(){
+ const bad=controls.flat().find(el=>!el.validity.valid);
+ const [a,b]=rows();
+ const message=bad?bad.getAttribute('aria-label')+' must be '+(bad.step==='1'?'a whole number ':'')+'between '+fmt(+bad.min)+' and '+fmt(+bad.max)+'.':
+   a[1]>a[0]||b[1]>b[0]?'Household size cannot exceed population.':'';
+ byId('error').textContent=message;
+ byId('live').hidden=byId('output').disabled=byId('save').disabled=!!message;
+ if(message)return;
+ const x=model(a),y=model(b),diff=y[2]-x[2];
+ byId('number').textContent=signed(diff)+' t CO₂e';
+ byId('summary').classList.toggle('rise',diff>1e-8);
+ byId('insight').textContent=(x[2]?signed(100*diff/x[2])+'% vs baseline':'Zero baseline emissions')+' · '+signed(y[0]-x[0])+' households';
+ byId('values').innerHTML=['Households','Electricity (GWh)','Emissions (t CO₂e)','kg CO₂e / person'].map((name,i)=>
+   '<tr><td>'+name+'</td><td>'+fmt(x[i])+'</td><td>'+fmt(y[i])+'</td></tr>').join('');
+ const steps=[x[2],...[1,2,4,5].map(n=>model(b.slice(0,n).concat(a.slice(n)))[2])];
+ const d=steps.slice(1).map((v,i)=>v-steps[i]);
+ const scale=Math.max(...d.map(Math.abs))||1;
+ byId('drivers').innerHTML=['Population','Household size','Use rates','Grid factor'].map((name,i)=>{
+  const width=50*Math.abs(d[i])/scale;
+  return '<div class="bar"><span>'+name+'</span><div class="track"><i style="width:'+width+'%;'+(d[i]<0?'right:50%':'left:50%;background:#bc542e')+'"></i></div><b>'+signed(d[i])+'</b></div>';
+ }).join('');
+}
+function preset(i){
+ selection.selectedIndex=i;
+ [baseline,options[i]].forEach((col,j)=>col.forEach((v,k)=>controls[j][k].value=v));
+ update();
+}
+function save(results){
+ const header=['scenario',...fields.map(f=>f[2])];
+ if(results)header.push('households','electricity_gwh','emissions_t_co2e','kg_co2e_per_person');
+ const csv=[header,...rows().map((r,i)=>[labels[i],...r,...(results?model(r):[])])].map(r=>r.join(',')).join('\n')+'\n';
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+ link.download=results?'results.csv':'comparison.csv';
+ link.click();
+ setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+}
+selection.onchange=()=>preset(selection.selectedIndex);
+byId('reset').onclick=()=>preset(0);
+byId('save').onclick=()=>save(false);
+byId('output').onclick=()=>save(true);
+preset(0);
+</script>
+</body>
+</html>
